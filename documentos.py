@@ -244,14 +244,13 @@ TIPO_DOC_TXT = {"DNI": "DNI", "RUC": "RUC", "CE": "Carnet de Extranjería"}
 
 def _bloque_partes(S, c, extra_comprador=True):
     d = c["d"]
-    tipo_txt = TIPO_DOC_TXT.get(c.get("tipo"), d.get("tipo_doc", ""))
     el = [Paragraph("1. DATOS DEL VENDEDOR", S["h"]),
           Paragraph(_campo("Razón social:", "Leo Motos Perú Motorcycle Shop E.I.R.L."), S["campo"]),
           Paragraph(_campo("RUC:", "20606384212"), S["campo"]),
           Paragraph(_campo("Domicilio:", "Tomás Valle 1641, San Martín de Porres, Lima."), S["campo"]),
           Paragraph("2. DATOS DEL COMPRADOR", S["h"]),
           Paragraph(_campo("Nombre / Razón social:", d.get("nombre")), S["campo"]),
-          Paragraph(_campo("Tipo de documento:", tipo_txt), S["campo"]),
+          Paragraph("<b>Tipo de documento: DNI / RUC / Carnet de Extranjería</b>", S["campo"]),   # el cliente marca la opción
           Paragraph(_campo("N.° de documento:", d.get("num_doc")), S["campo"]),
           Paragraph(_campo("Celular:", d.get("celular")), S["campo"]),
           Paragraph(_campo("Correo electrónico:", d.get("correo")), S["campo"]),
@@ -314,8 +313,7 @@ def contrato_pdf(c):
     el.append(Paragraph("4. PRECIO DE VENTA", S["h"]))
     el.append(Paragraph(f"<b>Precio total:</b> {_s(precio)} ({_x(numero_a_letras(precio))}).", S["campo"]))
     el.append(Paragraph("5. FORMA DE PAGO", S["h"]))
-    mod = "Financiado por Global Go" if c.get("modalidad") == "GLOBAL GO" else "Contado"
-    el.append(Paragraph(_campo("Modalidad de venta:", mod + "."), S["campo"]))
+    el.append(Paragraph(_campo("Modalidad de venta:", "Contado / Financiado por Global Go."), S["campo"]))   # el cliente marca
     el.append(Paragraph("Detalle de los pagos realizados:", S["campo"]))
     el += [Spacer(1, 4), _tabla_pagos(S, pagos), Spacer(1, 6)]
     s6 = [Paragraph("6. RECEPCIÓN DE LA MOTOCICLETA", S["h"]),
@@ -327,7 +325,7 @@ def contrato_pdf(c):
           Paragraph(_campo("DNI:", d.get("tercero_dni") if recoge == "TERCERO" else ""), S["campo"]),
           Paragraph("La persona autorizada podrá recibir la unidad y firmar el Acta de Entrega y el Checklist de "
                     "Revisión y Entrega del Vehículo.", S["j"]),
-          Paragraph(_campo("Fecha pactada de entrega:", d.get("fecha_entrega")), S["campo"])]
+          Paragraph("<b>Fecha pactada de entrega:</b>", S["campo"])]   # siempre en blanco: se acuerda en persona
     el.append(KeepTogether(s6))
     el += [Paragraph("7. GARANTÍA", S["h"]),
            Paragraph("La motocicleta cuenta con garantía del fabricante, conforme a las condiciones establecidas en el "
@@ -507,7 +505,7 @@ def separacion_piso_pdf(c):
     d = c["d"]
     monto = c["monto_sep"]
     dia, mes, anio = _fecha_larga(c)
-    tipo_txt = TIPO_DOC_TXT.get(c.get("tipo"), "DNI/CE")
+    tipo_txt = "DNI/CE"
     ret = round(monto * 0.20, 2)
     nombre = _x(d.get("nombre"))
     el = [Paragraph("CONDICIONES DE SEPARACIÓN DE VEHÍCULO (MOTOCICLETA)", S["titulo_sep"]),
@@ -568,7 +566,7 @@ def separacion_pedido_pdf(c):
     d = c["d"]
     monto = c["monto_sep"]
     dia, mes, anio = _fecha_larga(c)
-    tipo_txt = TIPO_DOC_TXT.get(c.get("tipo"), "DNI/CE")
+    tipo_txt = "DNI/CE"
     nombre = _x(d.get("nombre"))
     plazo = _x(d.get("plazo") or "")
     el = [Paragraph("CONDICIONES DE SEPARACIÓN DE VEHÍCULO (MOTOCICLETA) – VEHÍCULO POR PEDIDO", S["titulo_sep"]),

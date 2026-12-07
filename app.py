@@ -44,7 +44,7 @@ MENU = (
 
 _COMPRADOR = """COMPRADOR
 NOMBRE COMPLETO:
-TIPO DE DOCUMENTO (DNI / RUC / CE):
+TIPO DE DOCUMENTO (DNI / RUC / CE, opcional):
 N° DE DOCUMENTO:
 ESTADO CIVIL:
 CELULAR:
@@ -63,7 +63,7 @@ _ENTREGA = """ENTREGA
 RECOGE (COMPRADOR / TERCERO):
 NOMBRE DEL TERCERO:
 DNI DEL TERCERO:
-FECHA DE ENTREGA:
+FECHA DE ENTREGA (solo acta y checklist, opcional):
 LLAVES:
 KILOMETRAJE:
 
@@ -93,7 +93,7 @@ FECHA (vacía = hoy):
 
 COMPRADOR
 NOMBRE COMPLETO:
-TIPO DE DOCUMENTO (DNI / RUC / CE):
+TIPO DE DOCUMENTO (DNI / RUC / CE, opcional):
 N° DE DOCUMENTO:
 
 MOTO
@@ -295,7 +295,7 @@ def lleva_garantia(marca):
 # ----------------------------------------------------------------------------
 # REVISIÓN POR TIPO DE VENTA
 # ----------------------------------------------------------------------------
-COMUNES = [("vendedor", "VENDEDOR"), ("nombre", "NOMBRE COMPLETO"), ("tipo_doc", "TIPO DE DOCUMENTO"),
+COMUNES = [("vendedor", "VENDEDOR"), ("nombre", "NOMBRE COMPLETO"),
            ("num_doc", "N° DE DOCUMENTO"), ("marca", "MARCA"), ("modelo", "MODELO"), ("color", "COLOR"),
            ("precio", "PRECIO")]
 ENTREGA = [("responsable", "RESPONSABLE DE ENTREGA"), ("estado_civil", "ESTADO CIVIL"), ("celular", "CELULAR"),
@@ -336,8 +336,13 @@ def revisar(texto):
         if not d.get(clave):
             faltan.append(etiqueta)
 
-    # documento
+    # documento (el tipo es opcional: en los PDF salen todas las opciones y las marca el cliente)
     tipo = sin_acentos(d.get("tipo_doc", "").upper())
+    if not tipo:
+        n_doc = re.sub(r"\D", "", d.get("num_doc", ""))
+        tipo = "DNI" if len(n_doc) == 8 else ("RUC" if len(n_doc) == 11 else "")
+        if tipo:
+            d["tipo_doc"] = tipo
     if tipo:
         if "RUC" in tipo: tipo = "RUC"
         elif tipo == "CE" or "EXTRANJ" in tipo or tipo.startswith("C.E"): tipo = "CE"
